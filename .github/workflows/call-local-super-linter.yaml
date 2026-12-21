@@ -4,6 +4,8 @@
 # We call the reusable workflow from its file path.
 
 name: Lint
+permissions:
+  contents: read
 
 on:
   push:
