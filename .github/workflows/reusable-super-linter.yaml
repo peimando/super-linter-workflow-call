@@ -45,7 +45,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-    - name: Set lint branch and filters
+      - name: Set lint branch and filters
         env:
           BASE_REF: ${{ github.base_ref }}
           GIT_REF: ${{ github.ref }}
