@@ -78,16 +78,14 @@ jobs:
           echo "this is just a branch push, not a PR."
 
       - name: Set DEFAULT_BRANCH to current branch
-        # if base_ref has no value, this is just a commit on a branch
-        # we need to strip refs/heads from github.ref to find the current branch name
-        # then save the current branch name to a variable for use in linter config later
-        # we pass strings between job steps by echoing to $GITHUB_ENV, making it available in $env later
         if: ${{ github.base_ref == '' }}
+        env:
+          GIT_REF: ${{ github.ref }}
         run: |
           # shellcheck disable=2086
-          echo "DEFAULT_BRANCH=$(echo '${{ github.ref }}' | sed 's/refs\/heads\///')" >> $GITHUB_ENV
+          BRANCH_NAME="${GIT_REF#refs/heads/}"
+          echo "DEFAULT_BRANCH=$BRANCH_NAME" >> "$GITHUB_ENV"
           echo "this is just a branch push, not a PR."
-
       # used as a debug step to ensure we're only linting all files on release branches
       - name: Are we linting all files?
         run: |
