@@ -41,7 +41,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v7
+        uses: actions/checkout@<SHA_40_CHARS_V7> # v7
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -69,10 +69,13 @@ jobs:
         # we save the PR target branch name to a variable for use in linter config
         # we pass string between job steps by echoing to $GITHUB_ENV, making it available in $env later
         if: ${{ github.base_ref != '' }}
+                env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           # shellcheck disable=2086
-          echo "DEFAULT_BRANCH=${{ github.base_ref }}" >> $GITHUB_ENV
-          echo "this is a PR branch. Let's only lint the files that are changed against the target branch '${{ github.base_ref }}'"
+          BRANCH_NAME="${GIT_REF#refs/heads/}"
+          echo "DEFAULT_BRANCH=$BRANCH_NAME" >> "$GITHUB_ENV"
+          echo "this is just a branch push, not a PR."
 
       - name: Set DEFAULT_BRANCH to current branch
         # if base_ref has no value, this is just a commit on a branch
@@ -93,10 +96,12 @@ jobs:
       # customize excluded paths and files with regex
       - name: FILTER_REGEX_EXCLUDE
         if: ${{ inputs.filter-regex-exclude }}
+        env:
+          EXCLUDE_REGEX: ${{ inputs.filter-regex-exclude }}
         run: |
           # shellcheck disable=2086
           {
-            echo "FILTER_REGEX_EXCLUDE=${{ inputs.filter-regex-exclude }}" >> $GITHUB_ENV
+            echo "FILTER_REGEX_EXCLUDE=$EXCLUDE_REGEX" >> "$GITHUB_ENV"
           }
 
       # disable non-DevOps focused linters that might run on sample code or 3rd party code
@@ -127,7 +132,7 @@ jobs:
       #############################
       # https://github.com/marketplace/actions/super-linter
       - name: Lint Code Base
-        uses: super-linter/super-linter@v9.0.0
+        uses: super-linter/super-linter@<SHA_40_CHARS_V9> # v9.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # by default super-linter assumes our repo default branch doesn't change
