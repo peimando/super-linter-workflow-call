@@ -69,7 +69,7 @@ jobs:
         # we save the PR target branch name to a variable for use in linter config
         # we pass string between job steps by echoing to $GITHUB_ENV, making it available in $env later
         if: ${{ github.base_ref != '' }}
-                env:
+        env:
           BASE_REF: ${{ github.base_ref }}
         run: |
           # shellcheck disable=2086
